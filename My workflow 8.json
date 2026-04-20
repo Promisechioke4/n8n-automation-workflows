@@ -1,0 +1,209 @@
+{
+  "name": "My workflow 8",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e9bf78b5-e9af-4001-98f9-f5c600ec8d68",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hXjTOqxQRvqoDHqT",
+          "name": "credit-alert"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d157552c-6cee-4696-a255-0bef9520e6b2",
+      "name": "Get many messages",
+      "webhookId": "d83e6536-afc3-40e4-b876-9d3190556dd5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hXjTOqxQRvqoDHqT",
+          "name": "credit-alert"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "={{ $json.snippet }}",
+        "include": "selectedOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        560,
+        176
+      ],
+      "id": "dd10c5d4-a3c4-48bb-add1-6fcdac4c119f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1fb39b0f-d7a7-4887-af3d-0b8a1a800620",
+              "leftValue": "={{ $json[\"Subject\"] }}",
+              "rightValue": "Credit Transaction ",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "68ba0ee1-60d1-4a58-b49c-359b552cc6b0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n    const text = item.json.content.parts[0].text;\n\n    // Initialize structured fields\n    let date = \"\";\n    let time = \"\";\n    let amount = \"\";\n    let senderName = \"\";\n    let senderBank = \"\";\n    let recipientBank = \"\";\n    let recipientName = \"\";\n    let narration = \"\";\n\n    // Extract Date\n    const dateMatch = text.match(/\\*\\*Date:\\*\\*\\s*(.*)/);\n    if (dateMatch) date = dateMatch[1].trim().split(' ')[0];\n\n    // Extract Time\n    const timeMatch = text.match(/\\*\\*Time:\\*\\*\\s*(.*)/);\n    if (timeMatch) time = timeMatch[1].trim();\n\n    // Extract Amount\n    const amountMatch = text.match(/\\*\\*Amount:\\*\\*\\s*(.*)/);\n    if (amountMatch) amount = amountMatch[1].trim();\n\n    // Extract Sender Bank\n    const senderNameMatch = text.match(/\\*\\*Sender Name:\\*\\*\\s*(.*)/);\n    if (senderNameMatch) senderName = senderNameMatch[1].trim();\n  \n    const senderBankMatch = text.match(/\\*\\*Sender Bank:\\*\\*\\s*(.*)/);\n    if (senderBankMatch) senderBank = senderBankMatch[1].trim();\n\n    // Extract Recipient Bank\n    const recipientBankMatch = text.match(/\\*\\*Recipient Bank:\\*\\*\\s*(.*)/);\n    if (recipientBankMatch) recipientBank = recipientBankMatch[1].trim();\n\n    // Extract Recipient Name\n    const recipientNameMatch = text.match(/\\*\\*Recipient Name:\\*\\*\\s*(.*)/);\n    if (recipientNameMatch) recipientName = recipientNameMatch[1].trim();\n\n    // Extract Narration\n    const narrationMatch = text.match(/\\*\\*Narration:\\*\\*\\s*([\\s\\S]*)/);\n    if (narrationMatch) narration = narrationMatch[1].trim();\n\n    // Assign structured data\n    item.json.date = date;\n    item.json.time = time;\n    item.json.amount = amount;\n    item.json.senderName = senderName;\n    item.json.senderBank = senderBank;\n    item.json.recipientBank = recipientBank;\n    item.json.recipientName = recipientName;\n    item.json.narration = narration;\n}\n\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -96
+      ],
+      "id": "65046bb8-bbee-42a8-94e4-9c52cc227924",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        -96
+      ],
+      "id": "21c88b83-644d-4306-b21b-619bca83cb2a",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SzOQy3RmUgcr0N2v",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "bc24f164-c516-4a73-a814-daa72db546a9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "164bb9e9682febf60ea6be61a2dde0fdda2520e93df1d4831f54fe17d4c1806f"
+  },
+  "id": "KKhT44IO2iDwYm5r",
+  "tags": []
+}

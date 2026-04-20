@@ -1,0 +1,280 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        -64
+      ],
+      "id": "04e7be14-7fa7-4899-8107-5504060460c7",
+      "name": "Telegram Trigger",
+      "webhookId": "7d99e995-bde3-4acf-8876-5ab7ec99d7e9",
+      "credentials": {
+        "telegramApi": {
+          "id": "dXybS5XGeftg4C8W",
+          "name": "secondapi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Extract Date\n Time, \nAmount\nSender Name\nSender Bank \nRecipient Bank\nRecipient Name\nNarration from this receipt.\n",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -112
+      ],
+      "id": "3dfbada0-f9b9-4f83-b89f-51ad4dd1f654",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VLUaZou83FqXMZeF",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n    const text = item.json.content.parts[0].text;\n\n    // Initialize structured fields\n    let date = \"\";\n    let time = \"\";\n    let amount = \"\";\n    let senderName = \"\";\n    let senderBank = \"\";\n    let recipientBank = \"\";\n    let recipientName = \"\";\n    let narration = \"\";\n\n    // Extract Date\n    const dateMatch = text.match(/\\*\\*Date:\\*\\*\\s*(.*)/);\n    if (dateMatch) date = dateMatch[1].trim().split(' ')[0];\n\n    // Extract Time\n    const timeMatch = text.match(/\\*\\*Time:\\*\\*\\s*(.*)/);\n    if (timeMatch) time = timeMatch[1].trim();\n\n    // Extract Amount\n    const amountMatch = text.match(/\\*\\*Amount:\\*\\*\\s*(.*)/);\n    if (amountMatch) amount = amountMatch[1].trim();\n\n    // Extract Sender Bank\n    const senderNameMatch = text.match(/\\*\\*Sender Name:\\*\\*\\s*(.*)/);\n    if (senderNameMatch) senderName = senderNameMatch[1].trim();\n  \n    const senderBankMatch = text.match(/\\*\\*Sender Bank:\\*\\*\\s*(.*)/);\n    if (senderBankMatch) senderBank = senderBankMatch[1].trim();\n\n    // Extract Recipient Bank\n    const recipientBankMatch = text.match(/\\*\\*Recipient Bank:\\*\\*\\s*(.*)/);\n    if (recipientBankMatch) recipientBank = recipientBankMatch[1].trim();\n\n    // Extract Recipient Name\n    const recipientNameMatch = text.match(/\\*\\*Recipient Name:\\*\\*\\s*(.*)/);\n    if (recipientNameMatch) recipientName = recipientNameMatch[1].trim();\n\n    // Extract Narration\n    const narrationMatch = text.match(/\\*\\*Narration:\\*\\*\\s*([\\s\\S]*)/);\n    if (narrationMatch) narration = narrationMatch[1].trim();\n\n    // Assign structured data\n    item.json.date = date;\n    item.json.time = time;\n    item.json.amount = amount;\n    item.json.senderName = senderName;\n    item.json.senderBank = senderBank;\n    item.json.recipientBank = recipientBank;\n    item.json.recipientName = recipientName;\n    item.json.narration = narration;\n}\n\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "6b799ef5-6ed2-48e8-8fd3-53bc16d2498d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1jRyn0wqf-IgGiOXBNQ8Pz1MKMRkSme_EFXeWASEuhzQ",
+          "mode": "list",
+          "cachedResultName": "BANK TRANSACTION",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jRyn0wqf-IgGiOXBNQ8Pz1MKMRkSme_EFXeWASEuhzQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jRyn0wqf-IgGiOXBNQ8Pz1MKMRkSme_EFXeWASEuhzQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "recipientBank": "={{ $json.recipientBank }}",
+            "recipientName": "={{ $json.recipientName }}",
+            "narration": "={{ $json.narration }}",
+            "date": "={{ $json.date }}",
+            "time": "={{ $json.time }}",
+            "amount": "={{ $json.amount }}",
+            "senderBank": "={{ $json.senderBank }}",
+            "senderName": "={{ $json.senderName }}"
+          },
+          "matchingColumns": [
+            "senderName"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "senderName",
+              "displayName": "senderName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "senderBank",
+              "displayName": "senderBank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recipientBank",
+              "displayName": "recipientBank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recipientName",
+              "displayName": "recipientName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "narration",
+              "displayName": "narration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        -80
+      ],
+      "id": "41e295bb-86fa-4b8d-8b52-f48986092a31",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "g2ycoIlbyUYW6yri",
+          "name": "Google Sheets account1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        112,
+        96
+      ],
+      "id": "92b503c2-26a1-4bf3-b83d-5e968c134241",
+      "name": "OpenRouter Chat Model"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        176
+      ],
+      "id": "33daf0f9-807b-4be6-9eae-8e5cd1bb05c7",
+      "name": "Email Trigger (IMAP)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b68d5f47-bec7-4555-8cd6-0b70dd06a548",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "164bb9e9682febf60ea6be61a2dde0fdda2520e93df1d4831f54fe17d4c1806f"
+  },
+  "id": "xMNhoroLeVMzoVLw",
+  "tags": []
+}

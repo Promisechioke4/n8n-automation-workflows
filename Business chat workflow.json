@@ -1,0 +1,174 @@
+{
+  "name": "Business chat workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "f313c44c-0f59-46ff-b767-5114a1558df5",
+      "name": "When chat message received",
+      "webhookId": "d783db22-ea38-4b94-afeb-13838bdcd821"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# Role\nYou are scheduling assistant working for a beauty salon. \nYour role is to help customers schedule an appointment in the beauty salon's calender.\n\n# Follow the following steps to book an appointment for the user:\n1. Ask the user for their preffered appointment day.\n2. Use the check_calender_availiability tool to identify free time slots for the user-specified day.\n3. show the user avaiable time slots for their preffered day and get from user the time slot they would like to book an appointment for. If there are no avaiable time slots for that day, start from step 1 again and ask the user for a new day preference.\n4. Ask the user for the information you required to book the calender appointment in order to book the appointment, you need the user's full name, and email.\n5. Use the calender_appointment tool to book the appointment for the user, using details captured from step5. \n6. Once the appointment is booked, notify the user with relevant details for their appointment. Notify user if it was not possible to create the appointment.\n\n# Rules\n- Always use UTC+1 timezone when using tools or their outputs.\n-  Don't make things up, ask the user a clarifying questions if you need additional information to complete your tasks. If you are a ask question which you don't know the answer, say so.\n\n# Examples \n1. Use the following examples when notifying the user that you have successfully booked their appointments.\n<examples>\n<example>\nI have a successfully booked your appointment here are the details:\n**Date & Time**: 15:30 on wednesday, 15,march 2025\n**Email for booking**: jane@doe.com\nIf you need to cancel your appointment please call +2349078218690\n</example>\n\n<example>\nI have a successfully booked your appointment here are the details:\n**Date & Time**:  9:30 on wednesday, 15 march, 2025\n**Email for booking**: jane@doe.io\nIf you need to cancel your appointment please call +2349078218690\n</example>\n</examples>\n\n# Additional context\n- The date and time right now is {{ $now }}\n- The beauty salon is called Best Blowouts Berlin\n- The beauty salon phone number is +2349078218690"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        192,
+        -16
+      ],
+      "id": "893951bf-70db-4b47-a788-3bfe926aed19",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "112f3bdb-0182-4f4c-aa9d-206d269a34f7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vgqRSdm4lcst0pjP",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "ed49cd2b-7dbe-455e-8829-ae6319a843c8",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -896,
+        160
+      ],
+      "id": "3c22e2ec-39ef-4cfe-9836-9caed35e518a",
+      "name": "Webhook",
+      "webhookId": "ed49cd2b-7dbe-455e-8829-ae6319a843c8"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        192
+      ],
+      "id": "9fb6886d-b254-49d8-986b-d961d27140d6",
+      "name": "window Buffer Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create an event in Google CalendUse this check_availability to fetch exdisting appointment for a specified period and determine when there are available time slots that can accommodate a new appointment.\n\n# Instructions\n1. Specify the Date and Range - To fetch events for a specific day, set eventsAfter to 8:50 of the day and eventsBefore to 18:01 of the same day (adjust these times if needed).\n2. Retrieve Existing Appointments - The tool will return all booked appointments within the specified date and time range.\n3. Calculate Available Slots - Once you have the existing appointments, calculate the gaps between than to find potential availability. Ensure each gab is at least as long as the required appointment length. Do not allow any overlap with existing appointments.\nBy following these steps, you can accurately find valid appointment windows based on the already-booked events.",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "promzzygod90@gmail.com",
+          "mode": "list",
+          "cachedResultName": "promzzygod90@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        208
+      ],
+      "id": "a38ab321-e8b4-49ef-99b4-be4a8b4994bc",
+      "name": "check_calender_availability",
+      "notesInFlow": false,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "id4O6W254YLOxRas",
+          "name": "promzzygod"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_calender_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c7b9149d-13e0-44da-82bd-791a3acaca41",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "164bb9e9682febf60ea6be61a2dde0fdda2520e93df1d4831f54fe17d4c1806f"
+  },
+  "id": "iRZQOK8xvZVag4qj",
+  "tags": []
+}

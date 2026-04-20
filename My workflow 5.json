@@ -1,0 +1,195 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "225fc3b0-f426-4e32-a8d6-378274662036",
+              "leftValue": "=If false → respond with error",
+              "rightValue": "=If true → continue",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        96
+      ],
+      "id": "ea181297-172e-4a22-8a5c-5de2f4bf328f",
+      "name": "title exists"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        -32
+      ],
+      "id": "16158f93-e18f-4213-b1bd-87113f716b0b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "g2ycoIlbyUYW6yri",
+          "name": "Google Sheets account1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "promzzygod90@gmail.com",
+        "toEmail": "promzzygod90@gmail.com",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        912,
+        -32
+      ],
+      "id": "e80ecc09-75a9-4f74-aea9-42ca935d00d3",
+      "name": "SendAndWait email",
+      "webhookId": "b9805824-8605-44cd-8267-89fd10d94dcd",
+      "credentials": {
+        "smtp": {
+          "id": "OiqonkcEnuBERopz",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bf1cc676-e09f-491a-b82c-c35b034d8962",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d0cc2dca-fb86-422e-886f-9065ee252333",
+      "name": "clean data"
+    },
+    {
+      "parameters": {
+        "path": "6a6ba929-57b8-471a-b086-cf180ec9fb19",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -48,
+        -48
+      ],
+      "id": "c18919eb-4675-423d-8660-4fe4785ef485",
+      "name": "Webhook",
+      "webhookId": "6a6ba929-57b8-471a-b086-cf180ec9fb19"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "title exists": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "SendAndWait email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clean data": {
+      "main": [
+        [
+          {
+            "node": "title exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendAndWait email": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "clean data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0672d3d8-bb9d-4105-91e5-e751bf3886d4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "164bb9e9682febf60ea6be61a2dde0fdda2520e93df1d4831f54fe17d4c1806f"
+  },
+  "id": "tppqaFl_0xvbfVUiuD-mz",
+  "tags": []
+}
